@@ -20,7 +20,9 @@ Abue Ammar's copyright, and Support stays "Support Tinycast", because its checko
 `tinycast://` scheme keeps its name. If the script reports that an edit or rename matched
 nothing, upstream moved that text: update the script.
 
-The source carries two fork-only changes, kept small so a tag merge rarely conflicts:
+The source carries three fork-only changes, kept small so a tag merge rarely conflicts. Their
+user-visible text is in `Resources/Bradycast.xcstrings`, read with `table: "Bradycast"`, so it never
+conflicts with upstream's catalog:
 
 - **AI emoji search** — `Features/Emoji/Model/EmojiSuggestion.swift` and
   `Features/Emoji/Service/EmojiSuggester.swift` are new. The edits to upstream files are one line in
@@ -32,6 +34,12 @@ The source carries two fork-only changes, kept small so a tag merge rarely confl
   chevron fall to the root search instead of closing, and the launcher hotkey shows or hides
   whatever screen is up. The edits are in `PaletteEscapeAction.swift`, `RootPaletteView.swift`,
   `PaletteCoordinator.swift`, `Tests/palette-escape-test.swift` and `docs/features/palette.md`.
+- **Speak Text** — paste text into the Speak Text screen and ↵ reads it aloud with the Spoken
+  Content voice. `Features/Speech/`, `Tests/spoken-line-test.swift` and `docs/features/speech.md`
+  are new. The edits to upstream files are one case each in `PaletteMode.swift` and `CommandID.swift`
+  (two commands), the run cases in `LauncherCoordinator.swift`, the screen case in
+  `RootPaletteView.swift`, two lines in `AppCore.swift`, the harness line in `Scripts/run-tests.sh`
+  and the catalog line in `Scripts/check-localizations.js`.
 
 `com.bradycast.app` lands on `ReleaseChannel.development`, so the app never checks GitHub for
 updates. Updating is a deliberate step here, so run `Scripts/bradycast.sh update` about every week

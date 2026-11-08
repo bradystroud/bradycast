@@ -199,6 +199,11 @@ final class LauncherCoordinator {
             Task { await core.cameraCoordinator.show() }
         case .define:
             core.dictionaryCoordinator.show()
+        case .speakText:
+            core.speechCoordinator.show()
+        case .stopSpeaking:
+            dismissPalette()
+            core.speechCoordinator.stop()
         case .openInBrowser, .runShellCommand:
             break  // Query-driven: each runs where the typed text is, never through this funnel.
         case .joinNextMeeting:

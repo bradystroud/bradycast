@@ -10,7 +10,7 @@ struct EmojiGridSection: Identifiable {
 }
 
 enum EmojiGrid {
-    static let suggestionsTitle = String(localized: "AI Results")
+    static let suggestionsTitle = String(localized: "AI Results", table: "Bradycast")
 
     /// Ranked results while searching, otherwise pinned, frequent and catalog sections in order.
     @MainActor
@@ -66,7 +66,8 @@ enum EmojiGrid {
                 }
             }
             append(suggestionsTitle, filtered(suggestions.compactMap(index.entry(for:))))
-            append(String(localized: "Results"), filtered(index.search(query, frequent: frequent)))
+            let results = index.search(query, frequent: frequent)
+            append(String(localized: "Results"), filtered(results))
         }
         return sections
     }
@@ -253,7 +254,7 @@ private struct EmojiSuggestionsLoading: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityLabel("Loading AI results")
+        .accessibilityLabel(Text("Loading AI results", tableName: "Bradycast"))
     }
 }
 

@@ -22,6 +22,8 @@ enum CommandID: String, CaseIterable, Sendable {
     case createCustomCommand = "command:create-custom-command"
     case searchCustomCommands = "command:search-custom-commands"
     case define = "command:define"
+    case speakText = "command:speak-text"
+    case stopSpeaking = "command:stop-speaking"
     case joinNextMeeting = "command:join-next-meeting"
     case mySchedule = "command:my-schedule"
     case createEvent = "command:create-event"
@@ -75,6 +77,8 @@ enum CommandID: String, CaseIterable, Sendable {
         case .createCustomCommand: return "Create Custom Command"
         case .searchCustomCommands: return "Search Custom Commands"
         case .define: return "Define Word"
+        case .speakText: return LocalizedStringResource("Speak Text", table: "Bradycast")
+        case .stopSpeaking: return LocalizedStringResource("Stop Speaking", table: "Bradycast")
         case .joinNextMeeting: return "Join Next Meeting"
         case .mySchedule: return "My Schedule"
         case .createEvent: return "Create Event"
@@ -125,6 +129,8 @@ enum CommandID: String, CaseIterable, Sendable {
         case .createCustomCommand: return "terminal"
         case .searchCustomCommands: return "terminal"
         case .define: return "book.closed"
+        case .speakText: return "speaker.wave.2"
+        case .stopSpeaking: return "speaker.slash"
         case .joinNextMeeting: return "video.fill"
         case .mySchedule: return "calendar"
         case .createEvent: return "calendar.badge.plus"
