@@ -20,7 +20,7 @@ Abue Ammar's copyright, and Support stays "Support Tinycast", because its checko
 `tinycast://` scheme keeps its name. If the script reports that an edit or rename matched
 nothing, upstream moved that text: update the script.
 
-The source carries three fork-only changes, kept small so a tag merge rarely conflicts. Their
+The source carries four fork-only changes, kept small so a tag merge rarely conflicts. Their
 user-visible text is in `Resources/Bradycast.xcstrings`, read with `table: "Bradycast"`, so it never
 conflicts with upstream's catalog:
 
@@ -40,6 +40,10 @@ conflicts with upstream's catalog:
   (two commands), the run cases in `LauncherCoordinator.swift`, the screen case in
   `RootPaletteView.swift`, two lines in `AppCore.swift`, the harness line in `Scripts/run-tests.sh`
   and the catalog line in `Scripts/check-localizations.js`.
+- **Upstream AI Chat features left out** — Brady does not want chat presets (#1796, `ff4fa05e`),
+  the reasoning effort picker (#1830, `9df93751`) or custom request headers (#1680, `c3857b06`).
+  The three commits are reverted on `main`. A later tag that changes the same AI files can conflict
+  there: keep the reverted side, and drop any new code that only those features use.
 
 `com.bradycast.app` lands on `ReleaseChannel.development`, so the app never checks GitHub for
 updates. Updating is a deliberate step here, so run `Scripts/bradycast.sh update` about every week

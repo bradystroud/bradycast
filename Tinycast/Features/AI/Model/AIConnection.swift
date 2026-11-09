@@ -42,7 +42,7 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
     struct ReasoningOptions: Codable, Equatable, Sendable {
         static let noEffort = "none"
         static let providerDefault = "default"
-        static let ladder = ["minimal", "low", "medium", "high", "xhigh", "max"]
+        static let ladder = ["minimal", "low", "medium", "high"]
 
         let efforts: [String]
         let defaultEffort: String?
@@ -50,6 +50,13 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
         /// Named for OpenRouter's own spelling, where `none` likewise disables reasoning entirely.
         static let thinkingSwitch = ReasoningOptions(
             efforts: [providerDefault, noEffort], defaultEffort: providerDefault)
+
+        static func declaring(_ levels: some Collection<String>) -> ReasoningOptions? {
+            let chosen = ladder.filter(levels.contains)
+            guard !chosen.isEmpty else { return nil }
+            return ReasoningOptions(
+                efforts: [providerDefault] + chosen + [noEffort], defaultEffort: providerDefault)
+        }
 
         func resolvedEffort(_ preferred: String?) -> String? {
             guard !efforts.isEmpty else { return nil }
@@ -67,12 +74,11 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
     /// Models the catalog marked as taking images — only OpenRouter's says, so only it is gated.
     var visionModels: [String]
     var reasoningOptions: [String: ReasoningOptions]?
-    var outputLimits: [String: Int]?
 
     init(
         id: UUID = UUID(), name: String = "", provider: AIProviderKind = .openAI,
         baseURL: String? = nil, models: [String] = [], visionModels: [String] = [],
-        reasoningOptions: [String: ReasoningOptions]? = nil, outputLimits: [String: Int]? = nil
+        reasoningOptions: [String: ReasoningOptions]? = nil
     ) {
         self.id = id
         self.name = name
@@ -81,7 +87,6 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
         self.models = models
         self.visionModels = visionModels
         self.reasoningOptions = reasoningOptions
-        self.outputLimits = outputLimits
     }
 
     /// A preset pointed away from its own API is a gateway, and only a gateway takes a thinking field.
@@ -90,23 +95,14 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
             && baseURL.trimmingCharacters(in: .whitespacesAndNewlines) != provider.defaultBaseURL
     }
 
-    /// A gateway's `none` is its thinking switch, offered without a declaration.
-    var declarableLevels: [String] {
-        let none = ReasoningOptions.noEffort
-        switch provider {
-        case .openRouter: return []
-        case _ where takesThinkingField: return ReasoningOptions.ladder
-        case .anthropic: return ["low", "medium", "high", "xhigh", "max"]
-        case .gemini: return ["minimal", "low", "medium", "high", none]
-        case .openAI, .openAICompatible: return ReasoningOptions.ladder + [none]
-        }
+    /// OpenRouter's catalog names each model's levels, so only another gateway takes declared ones.
+    var takesDeclaredLevels: Bool {
+        takesThinkingField && provider != .openRouter
     }
 
-    /// OpenRouter's catalog names each model's levels, so every other connection takes declared ones.
-    var takesDeclaredLevels: Bool { !declarableLevels.isEmpty }
-
     func reasoningOptions(for model: String) -> ReasoningOptions? {
-        reasoningOptions?[model] ?? (takesThinkingField ? .thinkingSwitch : nil)
+        guard provider == .openRouter || takesThinkingField else { return nil }
+        return reasoningOptions?[model] ?? (takesThinkingField ? .thinkingSwitch : nil)
     }
 
     /// A chat keeps the effort it was given, so one this model no longer offers is never sent.
@@ -123,20 +119,16 @@ struct AIConnection: Codable, Equatable, Identifiable, Sendable {
     }
 
     func declaredLevels(for model: String) -> Set<String> {
-        Set(reasoningOptions?[model]?.efforts.filter(declarableLevels.contains) ?? [])
+        Set(reasoningOptions?[model]?.efforts.filter(ReasoningOptions.ladder.contains) ?? [])
     }
 
     mutating func declareLevels(_ levels: Set<String>, for model: String) {
-        var efforts = declarableLevels.filter(levels.contains)
-        guard !efforts.isEmpty else {
+        if let options = ReasoningOptions.declaring(levels) {
+            if reasoningOptions == nil { reasoningOptions = [:] }
+            reasoningOptions?[model] = options
+        } else {
             reasoningOptions?[model] = nil
-            return
         }
-        if takesThinkingField { efforts.append(ReasoningOptions.noEffort) }
-        if reasoningOptions == nil { reasoningOptions = [:] }
-        reasoningOptions?[model] = ReasoningOptions(
-            efforts: [ReasoningOptions.providerDefault] + efforts,
-            defaultEffort: ReasoningOptions.providerDefault)
     }
 
     var title: String {
@@ -376,27 +368,19 @@ struct AIHTTPConfiguration: Equatable, Sendable {
     let model: String
     let effort: String?
     let disablesThinking: Bool
-    let maxOutputTokens: Int?
-    let headers: [String: String]
 
     init(
         provider: AIProviderKind, baseURL: URL, model: String, effort: String? = nil,
-        disablesThinking: Bool = false, maxOutputTokens: Int? = nil, headers: [String: String] = [:]
+        disablesThinking: Bool = false
     ) {
         self.provider = provider
         self.baseURL = baseURL
         self.model = model
         self.effort = effort
         self.disablesThinking = disablesThinking
-        self.maxOutputTokens = maxOutputTokens
-        self.headers = headers
     }
 
     var shape: APIShape { provider.apiShape(for: baseURL) }
-
-    var requestedEffort: String? {
-        effort == AIConnection.ReasoningOptions.providerDefault ? nil : effort
-    }
 
     var endpointURL: URL {
         switch shape {

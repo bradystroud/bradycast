@@ -10,16 +10,15 @@ enum AIConnectionKeyPolicy {
     }
 
     static func resolve(
-        enteredKey: String, connection: AIConnection, saved: AIConnection?, hasStoredKey: Bool,
-        hasHeaders: Bool
+        enteredKey: String, connection: AIConnection, saved: AIConnection?, hasStoredKey: Bool
     ) -> Outcome {
         let key = enteredKey.trimmingCharacters(in: .whitespacesAndNewlines)
         if !key.isEmpty { return .store(key) }
-        let keyIsOptional = hasHeaders || AIEndpointPolicy.isLoopback(connection.baseURL)
+        let isLoopback = AIEndpointPolicy.isLoopback(connection.baseURL)
         let retargeted =
             hasStoredKey && saved.map { !AIEndpointPolicy.sameDestination(connection, $0) } == true
         if retargeted {
-            return keyIsOptional
+            return isLoopback
                 ? .removeStored
                 : .reject(
                     String(
@@ -27,7 +26,7 @@ enum AIConnectionKeyPolicy {
                             Enter an API key for this endpoint — the saved key stays with the old one.
                             """))
         }
-        guard keyIsOptional || hasStoredKey else {
+        guard isLoopback || hasStoredKey else {
             return .reject(String(localized: "Enter an API key for this remote provider."))
         }
         return .keep

@@ -228,9 +228,6 @@ any **OpenAI Compatible** endpoint, including a local one like Ollama.
 - While you edit a connection, Tinycast asks the provider which models your key can use, and you can
   search that list as you type. If a model isn't listed, or the provider can't list its models, type
   the model ID and choose **Use "…" anyway**.
-- If a gateway needs extra headers, add them under **Request Headers** in the connection editor.
-  They're sent with every request, replace a default header of the same name, and their values stay in
-  your Keychain. With headers set, the API key is optional.
 
 When you point an OpenAI-shaped connection at a gateway, meaning any base URL other than the preset's
 own, the reasoning effort menu offers **Default** and **None**. **None** turns thinking off on

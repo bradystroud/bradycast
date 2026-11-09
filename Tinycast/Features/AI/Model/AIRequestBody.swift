@@ -22,7 +22,6 @@ enum AIRequestBody {
             "store": false
         ]
         if let instructions = input.instructions?.nonEmpty { body["instructions"] = instructions }
-        if let effort = configuration.requestedEffort { body["reasoning"] = ["effort": effort] }
         if !input.tools.isEmpty {
             body["tools"] = input.tools.map {
                 [
@@ -75,10 +74,12 @@ enum AIRequestBody {
         if input.webSearch, configuration.provider == .openRouter {
             body["plugins"] = [["id": "web"]]
         }
-        if let effort = configuration.requestedEffort {
+        if let effort = configuration.effort {
             if configuration.provider == .openRouter {
                 body["reasoning"] = ["effort": effort]
-            } else if !configuration.disablesThinking {
+            } else if effort != AIConnection.ReasoningOptions.providerDefault,
+                effort != AIConnection.ReasoningOptions.noEffort
+            {
                 body["reasoning_effort"] = effort
             }
         }
@@ -109,11 +110,10 @@ enum AIRequestBody {
         var body: [String: Any] = [
             "model": configuration.model,
             "messages": anthropicMessages(input.messages),
-            "max_tokens": configuration.maxOutputTokens ?? input.maxOutputTokens,
+            "max_tokens": input.maxOutputTokens,
             "stream": true
         ]
         if !systemParts.isEmpty { body["system"] = systemParts.joined(separator: "\n\n") }
-        if let effort = configuration.requestedEffort { body["output_config"] = ["effort": effort] }
         if !input.tools.isEmpty {
             body["tools"] = input.tools.map {
                 [

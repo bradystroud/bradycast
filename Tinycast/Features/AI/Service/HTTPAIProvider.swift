@@ -15,7 +15,6 @@ struct HTTPAIProvider: AIProvider {
             let task = Task.detached {
                 let session = Self.makeSession()
                 defer { session.invalidateAndCancel() }
-                let secrets = [apiKey] + configuration.headers.values
                 do {
                     let urlRequest = try makeURLRequest(request)
                     let (bytes, response) = try await session.bytes(for: urlRequest)
@@ -30,9 +29,9 @@ struct HTTPAIProvider: AIProvider {
                             AIProviderFailure.description(
                                 status: response.statusCode, body: body,
                                 retryAfter: response.value(forHTTPHeaderField: "Retry-After"),
-                                secrets: secrets))
+                                secrets: [apiKey]))
                     }
-                    var decoder = AIStreamDecoder(shape: configuration.shape, secrets: secrets)
+                    var decoder = AIStreamDecoder(shape: configuration.shape, secrets: [apiKey])
                     var chunk = Data()
                     chunk.reserveCapacity(2_048)
                     // Per line, not per 2 KB: a short reply must show before the stream closes.
@@ -76,7 +75,6 @@ struct HTTPAIProvider: AIProvider {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         applyAuthentication(to: &request)
-        for (name, value) in configuration.headers { request.setValue(value, forHTTPHeaderField: name) }
         request.httpBody = try JSONSerialization.data(
             withJSONObject: AIRequestBody.make(input, configuration: configuration))
         return request
@@ -93,7 +91,7 @@ struct HTTPAIProvider: AIProvider {
                 request.setValue(Bundle.main.appDisplayName, forHTTPHeaderField: "X-OpenRouter-Title")
             }
         case .anthropic:
-            if !apiKey.isEmpty { request.setValue(apiKey, forHTTPHeaderField: "x-api-key") }
+            request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
             request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
         }
     }

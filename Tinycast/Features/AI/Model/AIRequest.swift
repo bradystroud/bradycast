@@ -94,8 +94,7 @@ struct AIMessage: Equatable, Sendable {
 }
 
 struct AIRequest: Equatable, Sendable {
-    /// The highest every Claude model accepts, for one whose own ceiling the catalog never named.
-    static let defaultMaxOutputTokens = 32_000
+    static let defaultMaxOutputTokens = 4_096
 
     let conversationID: UUID?
     let instructions: String?

@@ -1,11 +1,28 @@
 import Foundation
 
 extension InstalledAIEnvironmentStore {
-    /// One Keychain item per tool.
+    /// One Keychain item per tool, as JSON; a failed read throws, a garbled item reads as none.
     static let keychain = InstalledAIEnvironmentStore(
-        values: { try KeychainSecretStore.installedAIEnvironment.values(for: $0.keychainAccount) },
+        values: { kind in
+            guard
+                let stored = try KeychainSecretStore.installedAIEnvironment.secret(
+                    for: kind.keychainAccount)
+            else { return [:] }
+            let values = try? JSONDecoder().decode([String: String].self, from: Data(stored.utf8))
+            return values ?? [:]
+        },
         save: { values, kind in
-            try KeychainSecretStore.installedAIEnvironment.setValues(values, for: kind.keychainAccount)
+            guard !values.isEmpty else {
+                try KeychainSecretStore.installedAIEnvironment.removeSecret(
+                    for: kind.keychainAccount)
+                return
+            }
+            let data = try JSONEncoder().encode(values)
+            guard let encoded = String(bytes: data, encoding: .utf8) else {
+                throw KeychainSecretStore.StoreError.invalidEncoding
+            }
+            try KeychainSecretStore.installedAIEnvironment.setSecret(
+                encoded, for: kind.keychainAccount)
         })
 }
 
