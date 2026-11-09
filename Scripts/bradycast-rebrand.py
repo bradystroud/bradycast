@@ -24,8 +24,8 @@ ABOUT_LINK = """        AboutLink(
 # Applied after the rename, so a Tinycast in the new text stays; each old text must match once.
 FORK_EDITS = {
     "Windows/About/AboutView.swift": (
-        ('Text("A tiny, native macOS launcher.")',
-         'Text("Brady Stroud\'s personal fork of Tinycast, a tiny, native macOS launcher.")'),
+        ('Text("A native macOS launcher for everyday productivity. Lightweight and open source.")',
+         'Text("Brady Stroud\'s personal fork of Tinycast, a lightweight, native macOS launcher.")'),
         ('Text("Free and open source, funded out of pocket.")',
          'Text("Tinycast is free and open source. Support goes to its author, Abue Ammar.")'),
         ('Text("© 2026 Abue Ammar · Released under AGPL-3.0")',
