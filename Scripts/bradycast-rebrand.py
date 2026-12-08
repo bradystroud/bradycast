@@ -6,7 +6,8 @@ The committed source stays upstream's, so a tag merge never conflicts over the n
 
 Kept as Tinycast on purpose: the copyright, the tinycast:// URL scheme's name, code identifiers
 such as TinycastApp (the whole-word match never touches them), and Support, whose checkout pays
-Tinycast's author. FORK_EDITS then say in About and Support that this is a fork of Tinycast.
+Tinycast's author. FORK_EDITS then say in About and Support that this is a fork of Tinycast, and
+make Bradycast's own choices: a bigger camera, and no AI Chat.
 """
 import json
 import pathlib
@@ -52,6 +53,21 @@ FORK_EDITS = {
     ),
     "App/MenuBarItem.swift": (
         ('Button("Support \\(appName)…")', 'Button("Support Tinycast…")'),
+    ),
+    # Bradycast's own choices, made here so the committed source never conflicts with upstream.
+    "DesignSystem/Theme.swift": (
+        ("static let cameraStage = CGSize(width: 560, height: 315)",
+         "static let cameraStage = CGSize(width: 720, height: 405)"),
+    ),
+    "Features/Settings/AppSettings.swift": (
+        ("didSet { defaults.set(aiEnabled, forKey: Key.aiEnabled.rawValue) }",
+         "didSet { if aiEnabled { aiEnabled = false } }"),
+        ("        aiEnabled = defaults.bool(forKey: Key.aiEnabled.rawValue)",
+         "        aiEnabled = false"),
+    ),
+    "Features/Settings/SettingsTab.swift": (
+        (".calendar, .emoji, .dictation, .ai, .quickActions, .extensions",
+         ".calendar, .emoji, .dictation, .quickActions, .extensions"),
     ),
 }
 RUNTIME_PHRASES = (

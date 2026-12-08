@@ -6,11 +6,12 @@
 # user reads, so the committed source keeps upstream's name and `git merge <tag>` stays clean.
 #
 # A bundle id other than com.abueammar.tinycast puts the app on ReleaseChannel.development, which never
-# checks GitHub for updates. Updates happen here, on purpose: `bradycast.sh update <tag>`.
+# checks GitHub for updates. Updates happen here, on purpose: `bradycast.sh merge <tag>`.
 #
 #   Scripts/bradycast.sh build            build Release into build/
 #   Scripts/bradycast.sh install          build, then replace /Applications/Bradycast.app and relaunch
-#   Scripts/bradycast.sh update [tag]     fetch upstream, list newer stable tags, merge one if given
+#   Scripts/bradycast.sh update [tag]     fetch upstream and report on a tag (default: the newest stable)
+#   Scripts/bradycast.sh merge <tag>      report, then merge the tag
 set -eu
 
 NAME="Bradycast"
@@ -23,6 +24,10 @@ SRC="$ROOT/build/src"
 DERIVED="$ROOT/build/DerivedData"
 APP="$DERIVED/Build/Products/Release/$NAME.app"
 DEST="/Applications/$NAME.app"
+TRUST_PATHS="Tinycast/Features/Updates Tinycast/Features/Extensions/Service
+  Tinycast/Platform/KeychainSecretStore.swift Tinycast/Platform/ProcessLink.swift
+  Tinycast/App/ProcessRole.swift Tinycast/Features/CloudSync Tinycast/Features/Settings/Service
+  Tinycast/*.entitlements Config project.yml .github/workflows"
 
 version() { git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' | sed 's/^v//'; }
 build_number() { git -C "$ROOT" rev-list --count HEAD; }
@@ -60,23 +65,59 @@ install() {
   echo "==> Running $NAME $(version)"
 }
 
+newer_tags() {
+  { git tag --list 'v[0-9]*' | grep -v -- '-'; echo "v$(version)"; } | sort -uV \
+    | awk -v c="v$(version)" 'seen { print } $0 == c { seen = 1 }'
+}
+
 update() {
   cd "$ROOT"
-  git fetch -q --tags upstream
+  git fetch -q --tags --force upstream
   current="v$(version)"
-  echo "==> On $current. Newer stable tags:"
-  git tag --list 'v[0-9]*' | grep -v -- '-' | sort -V | awk -v c="$current" '$0 > c' || true
-  if [ "${1:-}" ]; then
-    echo "==> Diff summary $current..$1"
-    git diff --stat "$current" "$1" | tail -1
-    git merge --no-edit "$1"
-    echo "==> Merged $1. Review, then: Scripts/bradycast.sh install"
+  tag="${1:-$(newer_tags | tail -1)}"
+  echo "==> On $current. Newer stable tags: $(newer_tags | tr '\n' ' ')"
+  [ "$tag" ] || { echo "==> Up to date"; return 0; }
+  echo "==> $current..$tag: $(git rev-list --count --no-merges "$current..$tag") commits"
+  git log --oneline --no-merges "$current..$tag" | grep -E '\(#[0-9]+\)$' | sed 's/^/    /' || true
+
+  echo "==> Commits that touch a trust boundary (read each before merging):"
+  # shellcheck disable=SC2086
+  git log --oneline --no-merges "$current..$tag" -- $TRUST_PATHS | sed 's/^/    /'
+
+  echo "==> Fork files upstream also changed:"
+  git diff --name-only "$current" HEAD | sort >"$ROOT/build/.fork-files"
+  git diff --name-only "$current" "$tag" | sort | comm -12 "$ROOT/build/.fork-files" - | sed 's/^/    /'
+
+  echo "==> Trial merge of $tag:"
+  if tree=$(git merge-tree --write-tree --name-only --no-messages HEAD "$tag" 2>/dev/null); then
+    echo "    clean"
+    trial="$ROOT/build/trial-src"
+    rm -rf "$trial" && mkdir -p "$trial"
+    git archive "$tree" | tar -x -C "$trial"
+    if python3 "$ROOT/Scripts/bradycast-rebrand.py" "$trial" >/dev/null; then
+      echo "    rebrand and fork edits still match"
+    else
+      echo "    the rebrand script fails on $tag: update Scripts/bradycast-rebrand.py"
+    fi
+    rm -rf "$trial"
+  else
+    echo "    conflicts in:"
+    echo "$tree" | tail -n +2 | sed 's/^/      /'
   fi
+}
+
+merge() {
+  [ "${1:-}" ] || { echo "usage: $0 merge <tag>"; exit 2; }
+  update "$1"
+  cd "$ROOT"
+  git merge --no-edit "$1"
+  echo "==> Merged $1. Review, then: Scripts/bradycast.sh install"
 }
 
 case "${1:-build}" in
   build) build ;;
   install) install ;;
   update) update "${2:-}" ;;
-  *) echo "usage: $0 build|install|update [tag]"; exit 2 ;;
+  merge) merge "${2:-}" ;;
+  *) echo "usage: $0 build|install|update [tag]|merge <tag>"; exit 2 ;;
 esac
