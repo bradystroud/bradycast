@@ -24,9 +24,9 @@ ABOUT_LINK = """        AboutLink(
 # Applied after the rename, so a Tinycast in the new text stays; each old text must match once.
 FORK_EDITS = {
     "Windows/About/AboutView.swift": (
-        ('Text("A native macOS launcher for everyday productivity. Lightweight and open source.")',
+        ('Text("A native macOS launcher built for productivity. Fast, lightweight, and open source.")',
          'Text("Brady Stroud\'s personal fork of Tinycast, a lightweight, native macOS launcher.")'),
-        ('Text("Free and open source, funded out of pocket.")',
+        ('Text("If it earns a place on your Mac, consider supporting its development.")',
          'Text("Tinycast is free and open source. Support goes to its author, Abue Ammar.")'),
         ('Text("© 2026 Abue Ammar · Released under AGPL-3.0")',
          'Text("Tinycast © 2026 Abue Ammar · Bradycast fork by Brady Stroud · AGPL-3.0")'),
@@ -36,11 +36,9 @@ FORK_EDITS = {
         ('detail: "@abue_ammar"', 'detail: "@abue_ammar, Tinycast\'s author"'),
     ),
     "Features/Support/UI/SupportWindowView.swift": (
-        ('Text("Support \\(Bundle.main.appDisplayName)")', 'Text("Support Tinycast")'),
-        ('Text("Built with love.")',
+        ('Text("Enjoying \\(Bundle.main.appDisplayName)?")', 'Text("Support Tinycast")'),
+        ('Text("If it earns a place on your Mac, consider supporting its development.")',
          'Text("Bradycast is a fork of Tinycast. This supports its author, Abue Ammar.")'),
-        ('title: String(localized: "Support \\(Bundle.main.appDisplayName)")',
-         'title: String(localized: "Support Tinycast")'),
     ),
     "Features/Support/UI/SupportCoordinator.swift": (
         ('"Support Bradycast"', '"Support Tinycast"'),

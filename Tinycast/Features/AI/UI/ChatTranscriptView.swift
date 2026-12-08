@@ -506,6 +506,7 @@ private struct ChatDocumentChip: View {
         .padding(.horizontal, metrics.spacing.sm)
         .padding(.vertical, metrics.spacing.xxs)
         .background(Capsule().fill(Theme.Colors.controlSurface))
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Attached file \(document.name)")
     }
 }
@@ -522,7 +523,7 @@ struct ChatImageThumbnail: View {
             if let decoded {
                 Image(nsImage: decoded)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
             } else {
                 Color.clear
             }

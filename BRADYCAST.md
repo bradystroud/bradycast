@@ -26,20 +26,20 @@ conflicts with upstream's catalog:
 
 - **AI emoji search** — `Features/Emoji/Model/EmojiSuggestion.swift` and
   `Features/Emoji/Service/EmojiSuggester.swift` are new. The edits to upstream files are one line in
-  `AppCore.swift`, the section in `EmojiGridView.swift`, the task in `EmojiScreen.swift`, the harness
-  line in `Scripts/run-tests.sh`, the tests in `Tests/emoji-search-test.swift`, and
+  `AppCore.swift`, the section in `EmojiGridView.swift`, the task in `EmojiScreen.swift`, the tests in
+  `Tests/TinycastTests/Emoji/EmojiSuggestionTests.swift`, and
   `docs/features/emoji.md`. On a conflict in `Tinycast.xcodeproj`, take upstream's and run
   `xcodegen generate`.
 - **Escape as a back button** — on a screen summoned by its own hotkey, Escape and the back
   chevron fall to the root search instead of closing, and the launcher hotkey shows or hides
   whatever screen is up. The edits are in `PaletteEscapeAction.swift`, `RootPaletteView.swift`,
-  `PaletteCoordinator.swift`, `Tests/palette-escape-test.swift` and `docs/features/palette.md`.
+  `PaletteCoordinator.swift`, two cases in `Tests/TinycastTests/Palette/PaletteEscapeTests.swift`
+  and `docs/features/palette.md`.
 - **Speak Text** — paste text into the Speak Text screen and ↵ reads it aloud with the Spoken
-  Content voice. `Features/Speech/`, `Tests/spoken-line-test.swift` and `docs/features/speech.md`
-  are new. The edits to upstream files are one case each in `PaletteMode.swift` and `CommandID.swift`
-  (two commands), the run cases in `LauncherCoordinator.swift`, the screen case in
-  `RootPaletteView.swift`, two lines in `AppCore.swift`, the harness line in `Scripts/run-tests.sh`
-  and the catalog line in `Scripts/check-localizations.js`.
+  Content voice. `Features/Speech/`, `Tests/TinycastTests/Speech/` and `docs/features/speech.md`
+  are new. The edits to upstream files are one case in `PaletteMode.swift`, two commands in each
+  `CommandID.swift` switch, the run cases in `LauncherCoordinator.swift`, the screen case in
+  `RootPaletteView.swift`, two lines in `AppCore.swift` and the catalog line in `Scripts/check-localizations.js`.
 - **Bigger camera** — `Theme.Size.cameraStage` is 720×405, not upstream's 560×315. On a
   conflict in `Theme.swift`, take upstream's file and set that one line again.
 - **Upstream AI Chat features left out** — Brady does not want chat presets (#1796, `ff4fa05e`),
@@ -68,8 +68,12 @@ git push
 ```
 
 Skip a tag if the diff touches `Features/Updates`, `Features/Extensions/Service`,
-`Platform/KeychainSecretStore.swift`, the entitlements, or `.github/workflows` without a reason you
-understand. Those are the trust boundaries the original audit looked at.
+`Platform/KeychainSecretStore.swift`, the entitlements, `Features/CloudSync`,
+`Features/Settings/Service`, `Platform/ProcessLink.swift`, `App/ProcessRole.swift`, `Config/`,
+`project.yml` or `.github/workflows` without a reason you understand. Those are the trust boundaries.
+Keep `TINYCAST_ENTITLEMENTS` and `TINYCAST_PROVISIONING_PROFILE` out of `Scripts/bradycast.sh`, so
+iCloud Sync and push stay off. After a build, `codesign -d --entitlements -` must show no
+`com.apple.developer.*` key.
 
 ### If upstream rewrites its history
 

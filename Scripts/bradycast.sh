@@ -5,7 +5,7 @@
 # channel. The build runs from a copy in build/src where bradycast-rebrand.py renames the text a
 # user reads, so the committed source keeps upstream's name and `git merge <tag>` stays clean.
 #
-# A bundle id other than com.tinycast.app puts the app on ReleaseChannel.development, which never
+# A bundle id other than com.abueammar.tinycast puts the app on ReleaseChannel.development, which never
 # checks GitHub for updates. Updates happen here, on purpose: `bradycast.sh update <tag>`.
 #
 #   Scripts/bradycast.sh build            build Release into build/

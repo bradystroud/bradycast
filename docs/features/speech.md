@@ -18,7 +18,7 @@ without opening the palette.
   end or move the reading that replaced it.
 - **The screen shows one sentence, not the paste.** `SpokenLine` cuts the sentence holding the spoken
   word out of the text, so a long article reads as one line with its word lit and a progress bar.
-  `spoken-line-test` covers its UTF-16 ranges.
+  `SpokenLineTests` covers its UTF-16 ranges.
 - **Fork text lives in `Resources/Bradycast.xcstrings`**, read with `table: "Bradycast"`, so it never
   conflicts with upstream's `Localizable.xcstrings`. Translate all eight languages there too.
 

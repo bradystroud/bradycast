@@ -1,17 +1,19 @@
 import Foundation
 
-/// The daily release check. See docs/features/updates.md.
+/// The twice-daily release check. See docs/features/updates.md.
 @MainActor
 @Observable
 final class UpdateCheckStore {
     private nonisolated static let endpoint = URL(
         string: "https://api.github.com/repos/\(ReleaseFeed.repository)/releases?per_page=20")!
-    /// Daily, measured from `lastCheckedAt`, so relaunching never re-asks GitHub.
-    private static let refreshInterval: TimeInterval = 24 * 3600
+    /// Measured from `lastCheckedAt`, so relaunching never re-asks GitHub.
+    private static let refreshInterval: TimeInterval = 12 * 3600
     /// Shorter retry, so a machine offline at launch sees a release soon after it reconnects.
     private static let retryInterval: TimeInterval = 2 * 3600
     /// Keeps the first check clear of the login rush.
     private static let startupDelay = Duration.seconds(30)
+    /// Lets macOS coalesce the wake with other timers.
+    private static let wakeTolerance = Duration.seconds(15)
 
     let channel: ReleaseChannel
     let runningVersion: AppVersion?
@@ -25,23 +27,28 @@ final class UpdateCheckStore {
 
     private let fileURL: URL
     @ObservationIgnored private let fetch: @Sendable () async -> Data?
+    @ObservationIgnored private let wait: @MainActor (Duration, Duration?) async throws -> Void
     private var installedVersion: AppVersion?
     private var checksInFlight = 0
     /// At most one uninvited appearance per version per launch.
     @ObservationIgnored private var announcedVersion: AppVersion?
-    @ObservationIgnored private var pump: Task<Void, Never>?
+    @ObservationIgnored private(set) var pump: Task<Void, Never>?
 
     init(
         channel: ReleaseChannel = ReleaseChannel(bundleID: Bundle.main.bundleIdentifier),
         runningVersion: AppVersion? = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
             .flatMap(AppVersion.init),
         fileURL: URL = AppPaths.caches().appendingPathComponent("update-check.json"),
-        fetch: @escaping @Sendable () async -> Data? = UpdateCheckStore.body
+        fetch: @escaping @Sendable () async -> Data? = UpdateCheckStore.body,
+        wait: @escaping @MainActor (Duration, Duration?) async throws -> Void = {
+            try await Task.sleep(for: $0, tolerance: $1)
+        }
     ) {
         self.channel = channel
         self.runningVersion = runningVersion
         self.fileURL = fileURL
         self.fetch = fetch
+        self.wait = wait
         guard let data = try? Data(contentsOf: fileURL),
             let cache = try? JSONDecoder().decode(Cache.self, from: data)
         else { return }
@@ -62,12 +69,12 @@ final class UpdateCheckStore {
         guard channel.updatesItself, runningVersion != nil else { return }
         // Replace rather than bail: an exited loop leaves a non-nil task that would block restart.
         stop()
-        pump = Task { [weak self] in
-            try? await Task.sleep(for: delay)
+        pump = Task { [weak self, wait] in
+            try? await wait(delay, nil)
             while !Task.isCancelled {
                 // Optional-chained: the sleep must not retain the store, or nothing can release it.
-                guard let wait = await self?.advance() else { return }
-                try? await Task.sleep(for: .seconds(wait))
+                guard let interval = await self?.advance() else { return }
+                try? await wait(.seconds(interval), Self.wakeTolerance)
             }
         }
     }

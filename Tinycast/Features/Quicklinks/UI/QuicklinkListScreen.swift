@@ -9,11 +9,7 @@ struct QuicklinkListScreen: PaletteScreen {
     let openActions: () -> Void
     let openArgumentOptions: (String) -> Void
 
-    var rows: [Quicklink] {
-        let query = vm.query.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return store.enabled }
-        return store.enabled.filter { $0.name.localizedCaseInsensitiveContains(query) }
-    }
+    var rows: [Quicklink] { store.enabled(matching: vm.query) }
 
     var primaryActionTitle: String { String(localized: "Open Quicklink") }
 
@@ -46,7 +42,7 @@ struct QuicklinkListScreen: PaletteScreen {
         at selection: Int, focus: FocusState<String?>.Binding
     ) -> PaletteHeaderAccessory? {
         QuicklinkArgumentsAccessory.make(
-            quicklink: quicklink(at: selection), core: core, vm: vm, focus: focus,
+            quicklink: quicklink(at: selection), vm: vm, metrics: metrics, focus: focus,
             placement: .besideSearchField, onOpenOptions: openArgumentOptions,
             onSubmit: { activate(at: selection) })
     }
