@@ -20,7 +20,7 @@ Abue Ammar's copyright, and Support stays "Support Tinycast", because its checko
 `tinycast://` scheme keeps its name. If the script reports that an edit or rename matched
 nothing, upstream moved that text: update the script.
 
-The source carries four fork-only changes, kept small so a tag merge rarely conflicts. Their
+The source carries five fork-only changes, kept small so a tag merge rarely conflicts. Their
 user-visible text is in `Resources/Bradycast.xcstrings`, read with `table: "Bradycast"`, so it never
 conflicts with upstream's catalog:
 
@@ -40,6 +40,8 @@ conflicts with upstream's catalog:
   (two commands), the run cases in `LauncherCoordinator.swift`, the screen case in
   `RootPaletteView.swift`, two lines in `AppCore.swift`, the harness line in `Scripts/run-tests.sh`
   and the catalog line in `Scripts/check-localizations.js`.
+- **Bigger camera** — `Theme.Size.cameraStage` is 720×405, not upstream's 560×315. On a
+  conflict in `Theme.swift`, take upstream's file and set that one line again.
 - **Upstream AI Chat features left out** — Brady does not want chat presets (#1796, `ff4fa05e`),
   the reasoning effort picker (#1830, `9df93751`) or custom request headers (#1680, `c3857b06`).
   The three commits are reverted on `main`. A later tag that changes the same AI files can conflict
