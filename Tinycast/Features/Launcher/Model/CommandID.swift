@@ -24,6 +24,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case define = "command:define"
     case speakText = "command:speak-text"
     case stopSpeaking = "command:stop-speaking"
+    case rearViewMirror = "command:rear-view-mirror"
     case joinNextMeeting = "command:join-next-meeting"
     case mySchedule = "command:my-schedule"
     case createEvent = "command:create-event"
@@ -103,6 +104,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .define: return "Define Word"
         case .speakText: return LocalizedStringResource("Speak Text", table: "Bradycast")
         case .stopSpeaking: return LocalizedStringResource("Stop Speaking", table: "Bradycast")
+        case .rearViewMirror: return LocalizedStringResource("Rear View Mirror", table: "Bradycast")
         case .joinNextMeeting: return "Join Next Meeting"
         case .mySchedule: return "My Schedule"
         case .createEvent: return "Create Event"
@@ -155,6 +157,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .define: return "book.closed.fill"
         case .speakText: return "speaker.wave.2.fill"
         case .stopSpeaking: return "speaker.slash.fill"
+        case .rearViewMirror: return "car.rear.fill"
         case .joinNextMeeting: return "video.fill"
         case .mySchedule: return "calendar"
         case .createEvent: return "calendar.badge.plus"
@@ -210,6 +213,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .exportSettings, .importSettings, .importFromRaycast: return .cyan
         case .support: return .pink
         case .speakText, .stopSpeaking: return .cyan
+        case .rearViewMirror: return .gray
         }
     }
 

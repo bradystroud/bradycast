@@ -204,6 +204,9 @@ final class LauncherCoordinator {
         case .stopSpeaking:
             dismissPalette()
             core.speechCoordinator.stop()
+        case .rearViewMirror:
+            dismissPalette()
+            Task { await core.rearViewMirrorCoordinator.toggle() }
         case .openInBrowser, .runShellCommand:
             break  // Query-driven: each runs where the typed text is, never through this funnel.
         case .joinNextMeeting:

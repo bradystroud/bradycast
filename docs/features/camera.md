@@ -66,3 +66,13 @@ unless it has been unplugged since. `Switch Camera` only appears when
 The launcher, as `CommandID.openCamera`, so it takes aliases and a global shortcut like any other
 command, and hides with the `Command` category. It has no Settings pane and no enable switch: there
 is nothing to configure and nothing to leave running.
+
+## Rear View Mirror (Bradycast)
+
+`Features/RearViewMirror/` is a third surface on `CameraStage`, with its own `MirrorCamera` session:
+a `.high` preview plus an `AVCaptureVideoDataOutput`, scaled to 640×360, that runs Vision's face and upper-body
+requests at most five times a second, one frame at a time. `MirrorScene` takes the largest person
+as you and the rest as behind you, and `IntruderAlarm` raises after 0.5 s and clears after 3 s, so
+a glimpse does nothing. While it is raised, the window grows to 45% of the screen's width about its
+centre, stays opaque, pulses a red border and draws a red box over each person. The grown frame is
+never autosaved. The window is titled, resizable, keeps 16:9, and fades while it is not key.

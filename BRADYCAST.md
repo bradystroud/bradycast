@@ -40,6 +40,19 @@ conflicts with upstream's catalog:
   are new. The edits to upstream files are one case in `PaletteMode.swift`, two commands in each
   `CommandID.swift` switch, the run cases in `LauncherCoordinator.swift`, the screen case in
   `RootPaletteView.swift`, two lines in `AppCore.swift` and the catalog line in `Scripts/check-localizations.js`.
+- **Rear View Mirror** — a floating, resizable, mirrored camera window that stays open, fades to
+  55% when it is not focused and remembers where it was left. Vision finds faces and upper bodies a
+  few times a second: the largest person is you, and anyone else who stays half a second grows the
+  window, flashes a red border and boxes them in red. Run the command again, press Escape or click
+  its × to close it, and its bell turns the alert off. `Features/RearViewMirror/` and
+  `Tests/TinycastTests/RearViewMirror/` are new. It links Vision into the app, which upstream keeps
+  in its helpers only. The edits to upstream files are one command in each `CommandID.swift` switch,
+  the run case in `LauncherCoordinator.swift`, the consent case in `DeepLinkConsentPolicy.swift`,
+  one line in `AppCore.swift` and two strings in `Resources/Bradycast.xcstrings`.
+
+The fork's own README is `.github/README.md`, which GitHub shows before the root `README.md`, so
+upstream's README merges untouched. The landing page is `site/index.html`, one static file. Update
+both when a fork feature is added or removed.
 
 Bradycast's other choices are not in the committed source. `FORK_EDITS` in
 `Scripts/bradycast-rebrand.py` makes them in the `build/src` copy, so a tag merge never conflicts
